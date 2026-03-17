@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>미래 로봇 학원 관리 시스템</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f0f4f8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .dashboard-header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 2rem; border-radius: 0 0 20px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .card { border: none; border-radius: 15px; box-shadow: 0 6px 20px rgba(0,0,0,0.05); }
+        .table-hover tbody tr:hover { background-color: #eef2f5; }
+        .bot-icon { font-size: 2rem; vertical-align: middle; margin-right: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-header mb-5">
+    <div class="container d-flex justify-content-between align-items-center">
+        <h2 class="m-0"><span class="bot-icon">🤖</span>문성 로봇학원 출석부</h2>
+        <button class="btn btn-warning fw-bold px-4" data-bs-toggle="modal" data-bs-target="#addStudentModal">+ 신규 원생 등록</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card p-3">
+        <div class="card-body">
+            <table class="table table-hover align-middle text-center">
+                <thead style="background-color: #f8f9fa;">
+                <tr>
+                    <th>학번</th>
+                    <th>이름</th>
+                    <th>수강 과목</th>
+                    <th>출결 상태</th>
+                    <th>관리</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="student : ${students}">
+                    <td class="fw-bold text-secondary" th:text="${student.studentId}"></td>
+                    <td class="fw-bold" th:text="${student.name}"></td>
+                    <td th:text="${student.subjects != null ? student.subjects : '-'}"></td>
+                    <td>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${student.attendanceStatus == '출석' ? 'bg-success' : (student.attendanceStatus == '결석' ? 'bg-danger' : 'bg-warning')}"
+                                  th:text="${student.attendanceStatus}">출석</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-2" data-bs-toggle="modal" th:data-bs-target="'#detailModal' + ${student.studentId}">상세조회</button>
+                        <form th:action="@{/academy/delete/{id}(id=${student.studentId})}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('정말 삭제하시겠습니까?');">삭제</button>
+                        </form>
+                    </td>
+
+                    <div class="modal fade" th:id="'detailModal' + ${student.studentId}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header bg-primary text-white">
+                                    <h5 class="modal-title">📄 <span th:text="${student.name}"></span> 원생 상세정보</h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body text-start">
+                                    <p><strong>연락처:</strong> <span th:text="${student.phone}"></span></p>
+                                    <p><strong>등록일:</strong> <span th:text="${student.enrollmentDate}"></span></p>
+                                    <p><strong>수강 과목:</strong> <span th:text="${student.subjects}"></span></p>
+                                    <p><strong>매달 회비:</strong> <span th:text="${student.monthlyFee}"></span> 원</p>
+                                    <hr>
+                                    <p><strong>부모님 성함:</strong> <span th:text="${student.parentName}"></span></p>
+                                    <p><strong>부모님 연락처:</strong> <span th:text="${student.parentPhone}"></span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addStudentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title fw-bold">🚀 신규 원생 등록</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/academy/add" method="post">
+                <div class="modal-body text-start">
+                    <div class="mb-2"><label>이름</label><input type="text" name="name" class="form-control" required></div>
+                    <div class="mb-2"><label>학생 연락처</label><input type="text" name="phone" class="form-control"></div>
+                    <div class="mb-2"><label>수강 과목 (예: 코딩, 로봇조립)</label><input type="text" name="subjects" class="form-control"></div>
+                    <div class="mb-2"><label>출결 상태</label>
+                        <select name="attendanceStatus" class="form-select">
+                            <option value="출석">출석</option>
+                            <option value="지각">지각</option>
+                            <option value="결석">결석</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-2"><label>월 회비</label><input type="number" name="monthlyFee" class="form-control"></div>
+                        <div class="col-6 mb-2"><label>등록일</label><input type="date" name="enrollmentDate" class="form-control"></div>
+                    </div>
+                    <hr>
+                    <div class="mb-2"><label>부모님 성함</label><input type="text" name="parentName" class="form-control"></div>
+                    <div class="mb-2"><label>부모님 연락처</label><input type="text" name="parentPhone" class="form-control"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary w-100">등록 완료</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
